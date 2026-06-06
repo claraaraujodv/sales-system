@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Álbum do Nosso Amor 💕</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      background: linear-gradient(135deg,#1a0010 0%,#2d0020 50%,#1a0010 100%);
+      min-height:100vh;
+      font-family:'Georgia',serif;
+      overflow-x:hidden;
+    }
+
+    /* ── Corações flutuantes ── */
+    .hearts-bg { position:fixed; inset:0; pointer-events:none; z-index:0; }
+    .heart-float {
+      position:absolute; bottom:-60px; opacity:0;
+      animation:floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0%   { transform:translateY(0) rotate(0deg);   opacity:.7; }
+      100% { transform:translateY(-110vh) rotate(360deg); opacity:0; }
+    }
+
+    /* ── Capa ── */
+    #cover {
+      display:flex; flex-direction:column; align-items:center;
+      justify-content:center; min-height:100vh; text-align:center; padding:20px;
+      position:relative; z-index:1;
+    }
+    .cover-book {
+      background:linear-gradient(135deg,#c0002a,#e8003d,#ff6b9d);
+      border-radius:4px 20px 20px 4px;
+      width:260px; height:360px;
+      box-shadow:-10px 0 0 #800020, 0 30px 70px rgba(232,0,61,.6);
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      padding:30px; position:relative; cursor:pointer;
+      transition:transform .3s;
+    }
+    .cover-book:hover { transform:scale(1.04) rotate(-1deg); }
+    .cover-book .stars { position:absolute; top:18px; color:#ffd700; font-size:.75rem; letter-spacing:5px; }
+    .cover-book .cover-heart {
+      font-size:5rem; margin-bottom:16px;
+      animation:heartbeat 1.5s ease-in-out infinite;
+    }
+    @keyframes heartbeat {
+      0%,100%{transform:scale(1)} 14%{transform:scale(1.18)} 28%{transform:scale(1)} 42%{transform:scale(1.1)} 70%{transform:scale(1)}
+    }
+    .cover-book h1 { color:#fff; font-size:1.25rem; text-align:center; text-shadow:0 2px 8px rgba(0,0,0,.3); }
+    .cover-book .year { color:#ffcce0; font-size:.9rem; margin-top:8px; }
+    .cover-book .edition {
+      position:absolute; bottom:16px;
+      background:rgba(0,0,0,.2); color:#ffcce0;
+      font-size:.6rem; padding:3px 10px; border-radius:20px; letter-spacing:2px;
+    }
+    .cover-hint {
+      color:#ff6b9d; margin-top:24px; font-size:1.05rem;
+      animation:blink 2s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+    /* ── Álbum ── */
+    #album { display:none; padding:20px; max-width:1100px; margin:0 auto; position:relative; z-index:1; }
+
+    .album-header { text-align:center; padding:30px 0 24px; }
+    .album-header h2 { color:#ff6b9d; font-size:1.7rem; text-shadow:0 0 20px rgba(232,0,61,.5); }
+    .album-header p  { color:#ffb3cc; font-size:.9rem; margin-top:6px; }
+
+    /* Spread (duas páginas abertas) */
+    .album-spread {
+      display:grid; grid-template-columns:1fr 1fr;
+      background:#f5e6d0;
+      border-radius:4px 4px 4px 4px;
+      box-shadow:0 20px 60px rgba(0,0,0,.55);
+      overflow:hidden; margin-bottom:28px; position:relative;
+    }
+    .album-spread::after { /* lombada */
+      content:''; position:absolute; left:50%; top:0; bottom:0;
+      width:4px; transform:translateX(-50%);
+      background:linear-gradient(to bottom,#8b6914,#d4a017,#8b6914);
+    }
+
+    .album-page {
+      padding:24px;
+      display:grid; grid-template-columns:1fr 1fr; gap:18px;
+    }
+    .album-page.left  { background:linear-gradient(to right,#fffaf4,#fff5ec); }
+    .album-page.right { background:linear-gradient(to left,#fffaf4,#fff5ec); }
+
+    .page-footer {
+      background:#fff5ec; border-top:1px solid #d4a01733;
+      text-align:center; padding:8px;
+      font-size:.68rem; color:#d4a017; letter-spacing:1px;
+    }
+
+    /* Slot de figurinha */
+    .sticker-slot {
+      aspect-ratio:3/4;
+      border:2px dashed #d4a01766; border-radius:10px;
+      position:relative; display:flex; flex-direction:column;
+      align-items:center; justify-content:center; overflow:hidden;
+      cursor:pointer; transition:border-color .25s, box-shadow .25s;
+      background:repeating-linear-gradient(
+        45deg,transparent,transparent 5px,
+        rgba(212,160,23,.04) 5px,rgba(212,160,23,.04) 10px
+      );
+    }
+    .sticker-slot:hover:not(.filled) { border-color:#d4a017; box-shadow:0 0 12px #d4a01744; }
+    .sticker-slot.filled { border-style:solid; border-color:#d4a01799; }
+    .sticker-slot.highlight {
+      border-color:#ffd700; border-style:solid;
+      box-shadow:0 0 20px #ffd70066; animation:pulseSlot .8s ease-in-out infinite alternate;
+    }
+    @keyframes pulseSlot { from{box-shadow:0 0 10px #ffd70044} to{box-shadow:0 0 28px #ffd700aa} }
+
+    .slot-number { position:absolute; top:5px; left:8px; font-size:.58rem; color:#d4a01766; font-weight:bold; }
+    .slot-camera { font-size:1.6rem; opacity:.25; margin-bottom:4px; }
+    .slot-label  { font-size:.6rem; color:#c0804455; text-align:center; padding:0 6px; line-height:1.3; }
+
+    /* Figurinha colada */
+    .placed-sticker {
+      position:absolute; inset:0;
+      animation:stickerPlace .45s cubic-bezier(.34,1.56,.64,1) forwards;
+    }
+    @keyframes stickerPlace {
+      from { transform:scale(2.2) rotate(20deg); opacity:0; }
+      to   { transform:scale(1) rotate(var(--rot,0deg)); opacity:1; }
+    }
+    .placed-inner {
+      width:100%; height:100%;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      border-radius:8px; color:#fff;
+      text-align:center; padding:8px; position:relative; overflow:hidden;
+    }
+    .placed-inner img {
+      position:absolute; inset:0; width:100%; height:100%;
+      object-fit:cover; border-radius:8px;
+    }
+    .placed-inner .p-emoji { font-size:2.4rem; position:relative; z-index:1; }
+    .placed-inner .p-name  {
+      font-size:.52rem; font-weight:bold; line-height:1.3;
+      margin-top:5px; position:relative; z-index:1;
+      text-shadow:0 1px 4px rgba(0,0,0,.5);
+    }
+    /* brilho */
+    .placed-inner::after {
+      content:''; position:absolute; top:-50%; left:-60%;
+      width:40%; height:200%;
+      background:linear-gradient(to right,transparent,rgba(255,255,255,.22),transparent);
+      transform:rotate(25deg); animation:shine 4s ease-in-out infinite;
+    }
+    @keyframes shine { 0%,100%{left:-60%} 50%{left:120%} }
+    .placed-caption {
+      position:absolute; bottom:0; left:0; right:0;
+      background:rgba(0,0,0,.5); color:#fff;
+      font-size:.5rem; text-align:center; padding:2px 4px;
+      border-radius:0 0 8px 8px; z-index:2;
+    }
+    /* flash ao colar */
+    .flash-overlay {
+      position:absolute; inset:0; background:#fff;
+      border-radius:8px; animation:flash .3s ease forwards; pointer-events:none; z-index:10;
+    }
+    @keyframes flash { 0%{opacity:.8} 100%{opacity:0} }
+
+    /* ── Seção de pacotinhos ── */
+    .pack-section {
+      display:flex; flex-direction:column; align-items:center;
+      gap:20px; padding:28px 20px 40px;
+    }
+    .pack-section h3 { color:#ff6b9d; font-size:1.3rem; }
+
+    .pack-row { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }
+
+    .sticker-pack {
+      width:75px; height:130px;
+      border-radius:8px; display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      cursor:pointer; position:relative; overflow:hidden;
+      box-shadow:0 8px 24px rgba(232,0,61,.4);
+      border:2px solid rgba(255,255,255,.25);
+      transition:transform .2s;
+    }
+    .sticker-pack:hover { transform:translateY(-5px) rotate(-3deg); }
+    .sticker-pack.opened { opacity:.4; pointer-events:none; transform:rotate(20deg) scale(.9); }
+
+    .pack-tear {
+      position:absolute; top:0; left:0; right:0; height:22px;
+      background:linear-gradient(to bottom,rgba(255,255,255,.35),transparent);
+      border-radius:8px 8px 0 0;
+    }
+    .pack-icon { font-size:2rem; position:relative; z-index:1; }
+    .pack-name { color:#fff; font-size:.55rem; text-align:center; margin-top:4px; font-weight:bold; position:relative; z-index:1; text-shadow:0 1px 4px rgba(0,0,0,.4); }
+    .pack-count { color:rgba(255,255,255,.7); font-size:.5rem; margin-top:2px; position:relative; z-index:1; }
+
+    /* Área de revelação */
+    .reveal-area {
+      display:flex; gap:14px; flex-wrap:wrap; justify-content:center;
+      min-height:160px; padding:18px;
+      background:rgba(255,255,255,.04);
+      border-radius:16px; border:1px dashed #ff6b9d44;
+      width:100%; max-width:680px;
+      align-items:center;
+    }
+    .reveal-empty { color:#ff6b9d33; font-size:.85rem; text-align:center; }
+
+    .reveal-sticker {
+      width:86px; height:114px;
+      border-radius:8px; cursor:pointer; position:relative;
+      animation:revealPop .5s cubic-bezier(.34,1.56,.64,1) both;
+      box-shadow:0 6px 18px rgba(0,0,0,.35);
+      transition:transform .2s, opacity .3s;
+      overflow:hidden;
+    }
+    @keyframes revealPop { from{transform:scale(0) rotate(-12deg); opacity:0} to{transform:scale(1) rotate(0); opacity:1} }
+    .reveal-sticker:hover { transform:scale(1.09) rotate(-3deg); }
+    .reveal-sticker.selected { outline:3px solid #ffd700; outline-offset:2px; }
+    .reveal-sticker.used { opacity:0; pointer-events:none; transform:scale(0); }
+
+    .rs-inner {
+      width:100%; height:100%;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      color:#fff; text-align:center; padding:8px; position:relative;
+    }
+    .rs-emoji { font-size:2.2rem; }
+    .rs-label { font-size:.52rem; margin-top:4px; line-height:1.3; font-weight:bold; }
+    .rs-hover {
+      position:absolute; inset:0;
+      background:rgba(0,0,0,.6);
+      display:flex; align-items:center; justify-content:center;
+      color:#fff; font-size:.8rem; border-radius:8px;
+      opacity:0; transition:opacity .2s;
+    }
+    .reveal-sticker:hover .rs-hover { opacity:1; }
+
+    /* Progresso */
+    .progress-wrap { width:100%; max-width:480px; }
+    .progress-bar { background:rgba(255,255,255,.1); border-radius:20px; height:12px; overflow:hidden; }
+    .progress-fill {
+      height:100%;
+      background:linear-gradient(90deg,#e8003d,#ff6b9d);
+      border-radius:20px; transition:width .5s ease;
+    }
+    .progress-label { color:#ffb3cc; font-size:.8rem; margin-top:6px; text-align:center; }
+
+    /* Conclusão */
+    #completion {
+      display:none; text-align:center; padding:60px 20px;
+      animation:letterIn .6s ease forwards;
+    }
+    #completion .big-heart { font-size:5rem; animation:heartbeat 1.5s ease-in-out infinite; }
+    #completion h2 {
+      color:#ff6b9d; font-size:2.4rem;
+      text-shadow:0 0 30px #e8003d; margin:16px 0;
+      animation:glow 2s ease-in-out infinite;
+    }
+    @keyframes glow { 0%,100%{text-shadow:0 0 20px #e8003d} 50%{text-shadow:0 0 50px #ff6b9d,0 0 80px #e8003d} }
+    #completion p { color:#ffb3cc; font-size:1.1rem; line-height:1.8; }
+    @keyframes letterIn { from{opacity:0;transform:scale(.8)} to{opacity:1;transform:scale(1)} }
+
+    /* Modal */
+    .modal-overlay {
+      display:none; position:fixed; inset:0;
+      background:rgba(0,0,0,.8); z-index:1000;
+      align-items:center; justify-content:center; padding:20px;
+    }
+    .modal-overlay.active { display:flex; }
+    .modal-box {
+      background:#fff8f0; border-radius:18px;
+      padding:32px 28px; max-width:360px; width:100%;
+      text-align:center; animation:letterIn .35s ease forwards;
+    }
+    .modal-box h3 { color:#e8003d; font-size:1.3rem; margin-bottom:10px; }
+    .modal-box p  { color:#3a1020; line-height:1.7; font-size:.95rem; }
+    .modal-btn {
+      margin-top:20px; padding:10px 28px;
+      background:linear-gradient(135deg,#e8003d,#ff6b9d);
+      color:#fff; border:none; border-radius:24px;
+      cursor:pointer; font-size:.95rem;
+      box-shadow:0 4px 16px rgba(232,0,61,.4);
+    }
+    .modal-btn:hover { opacity:.9; }
+
+    @media(max-width:600px){
+      .album-spread { grid-template-columns:1fr; }
+      .album-spread::after { display:none; }
+      .album-page { grid-template-columns:1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="hearts-bg" id="hearts-bg"></div>
+
+<!-- ═══════════════ CAPA ═══════════════ -->
+<div id="cover">
+  <div class="cover-book" onclick="openAlbum()">
+    <div class="stars">★ ★ ★ ★ ★</div>
+    <div class="cover-heart">💕</div>
+    <h1>Álbum do<br/>Nosso Amor</h1>
+    <div class="year">Coleção 2025</div>
+    <div class="edition">EDIÇÃO ESPECIAL</div>
+  </div>
+  <p class="cover-hint">Clique para abrir o álbum 📖</p>
+</div>
+
+<!-- ═══════════════ ÁLBUM ═══════════════ -->
+<div id="album">
+
+  <div class="album-header">
+    <h2>💕 Álbum dos Nossos Momentos</h2>
+    <p>Abra os pacotinhos → selecione a figurinha → clique no espaço certo do álbum para colar</p>
+  </div>
+
+  <!-- ── PÁGINA 1 ── -->
+  <div class="album-spread">
+    <div>
+      <div class="album-page left">
+        <div class="sticker-slot" id="slot-1" data-id="1">
+          <div class="slot-number">#1</div>
+          <div class="slot-camera">📷</div>
+          <div class="slot-label">Nosso Primeiro Encontro</div>
+        </div>
+        <div class="sticker-slot" id="slot-2" data-id="2">
+          <div class="slot-number">#2</div>
+          <div class="slot-camera">📷</div>
+          <div class="slot-label">Nossa Primeira Foto</div>
+        </div>
+        <div class="sticker-slot" id="slot-3" data-id="3">
+          <div class="slot-number">#3</div>
+          <div class="slot-camera">📷</div>
+          <div class="slot-label">Primeiro Beijo</div>
+        </div>
+        <div class="sticker-slot" id="slot-4" data-id="4">
+          <div class="slot-number">#4</div>
+          <div class="slot-camera">📷</div>
+          <div class="slot-label">Primeira Saída a Dois</div>
+        </div>
+      </div>
+      <div class="page-footer">✦ Os Nossos Inícios ✦</div>
+    </div>
+    <div>
+      <div class="album-page right">
+        <div class="sticker-slot" id="slot-5" data-id="5">
+          <div class="slot-number">#5</div>
+          <div class="slot-camera">📷</div>
+          <div class="slot-label">Primeira Viagem</div>
+        </div>
+        <div class="sticker-slot" id="slot-6" data-id="6">
+          <div class="slot-number">#6</div>
+          <div class="slot-camera">📷</div>
+          <div class="slot-label">Dia dos Namorados</div>
+        </div>
+        <div class="sticker-slot" id="slot-7" data-id="7">
+          <div class="slot-number">#7</div>
+          <div class="slot-camera">📷</div>
+          <div class="slot-label">Primeiro Aniversário</div>
+        </div>
+        <div class="sticker-slot" id="slot-8" data-id="8">
+          <div class="slot-number">#8</div>
+          <div class="slot-camera">📷</div>
+          <div class="slot-label">Nosso Lugar Favorito</div>
+        </div>
+      </div>
+      <div class="page-footer">✦ Memórias Especiais ✦</div>
+    </div>
+  </div>
+
+  <!-- ── PÁGINA 2 ── -->
+  <div class="album-spread">
+    <div>
+      <div class="album-page left">
+        <div class="sticker-slot" id="slot-9"  data-id="9">
+          <div class="slot-number">#9</div>
+          <div class="slot-camera">📷</div>
+          <div class="slot-label">Nosso Jantar Favorito</div>
+        </div>
+        <div class="sticker-slot" id="slot-10" data-id="10">
+          <div class="slot-number">#10</div>
+          <div class="slot-camera">📷</div>
+          <div class="slot-label">Selfie do Dia a Dia</div>
+        </div>
+        <div class="sticker-slot" id="slot-11" data-id="11">
+          <div class="slot-number">#11</div>
+          <div class="slot-camera">📷</div>
+          <div class="slot-label">Nossa Série Favorita</div>
+        </div>
+        <div class="sticker-slot" id="slot-12" data-id="12">
+          <div class="slot-number">#12</div>
+          <div class="slot-camera">📷</div>
+          <div class="slot-label">Fim de Semana Juntos</div>
+        </div>
+      </div>
+      <div class="page-footer">✦ Nosso Dia a Dia ✦</div>
+    </div>
+    <div>
+      <div class="album-page right">
+        <div class="sticker-slot" id="slot-13" data-id="13">
+          <div class="slot-number">#13</div>
+          <div class="slot-camera">📷</div>
+          <div class="slot-label">Na Praia / Campo</div>
+        </div>
+        <div class="sticker-slot" id="slot-14" data-id="14">
+          <div class="slot-number">#14</div>
+          <div class="slot-camera">📷</div>
+          <div class="slot-label">Com a Família</div>
+        </div>
+        <div class="sticker-slot" id="slot-15" data-id="15">
+          <div class="slot-number">#15</div>
+          <div class="slot-camera">📷</div>
+          <div class="slot-label">Nossa Grande Aventura</div>
+        </div>
+        <div class="sticker-slot" id="slot-16" data-id="16">
+          <div class="slot-number">#16</div>
+          <div class="slot-camera">📷</div>
+          <div class="slot-label">Meu Amor Eterno ♾️</div>
+        </div>
+      </div>
+      <div class="page-footer">✦ Para Sempre ✦</div>
+    </div>
+  </div>
+
+  <!-- ── PACOTINHOS ── -->
+  <div class="pack-section">
+    <h3>🎁 Pacotinhos de Figurinhas</h3>
+
+    <div class="pack-row">
+      <div class="sticker-pack" id="pack-1" onclick="openPack(1)"
+           style="background:linear-gradient(135deg,#e8003d,#ff6b9d)">
+        <div class="pack-tear"></div>
+        <div class="pack-icon">💌</div>
+        <div class="pack-name">Amor #1</div>
+        <div class="pack-count">4 figurinhas</div>
+      </div>
+      <div class="sticker-pack" id="pack-2" onclick="openPack(2)"
+           style="background:linear-gradient(135deg,#9333ea,#e8003d)">
+        <div class="pack-tear"></div>
+        <div class="pack-icon">🌹</div>
+        <div class="pack-name">Especial</div>
+        <div class="pack-count">4 figurinhas</div>
+      </div>
+      <div class="sticker-pack" id="pack-3" onclick="openPack(3)"
+           style="background:linear-gradient(135deg,#0ea5e9,#7c3aed)">
+        <div class="pack-tear"></div>
+        <div class="pack-icon">✨</div>
+        <div class="pack-name">Surpresa</div>
+        <div class="pack-count">4 figurinhas</div>
+      </div>
+      <div class="sticker-pack" id="pack-4" onclick="openPack(4)"
+           style="background:linear-gradient(135deg,#d4a017,#ef4444)">
+        <div class="pack-tear"></div>
+        <div class="pack-icon">💖</div>
+        <div class="pack-name">Ouro</div>
+        <div class="pack-count">4 figurinhas</div>
+      </div>
+    </div>
+
+    <p style="color:#ffb3cc55;font-size:.8rem">↑ Clique em um pacotinho para revelar</p>
+
+    <!-- Figurinhas reveladas -->
+    <div class="reveal-area" id="reveal-area">
+      <p class="reveal-empty">Abra um pacotinho para ver as figurinhas aparecerem aqui... 📦</p>
+    </div>
+
+    <!-- Barra de progresso -->
+    <div class="progress-wrap">
+      <div class="progress-bar">
+        <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+      </div>
+      <p class="progress-label" id="prog-label">0 / 16 figurinhas coladas</p>
+    </div>
+  </div>
+
+  <!-- Conclusão -->
+  <div id="completion">
+    <div class="big-heart">💕</div>
+    <h2>Álbum Completo!</h2>
+    <p>
+      Você colou todas as figurinhas!<br/>
+      Assim como o nosso amor — completo, perfeito e para sempre. 💖
+    </p>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <h3 id="modal-title"></h3>
+    <p  id="modal-text"></p>
+    <button class="modal-btn" onclick="closeModal()">Fechar 💕</button>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   ✏️  PERSONALIZE AQUI
+   Para usar fotos reais, adicione imgSrc:'caminho/foto.jpg'
+   em cada objeto abaixo.
+   ══════════════════════════════════════════════ */
+const STICKERS = {
+  1:  { emoji:'🌟', label:'Nosso Primeiro Encontro',   bg:'linear-gradient(135deg,#ff6b9d,#e8003d)', msg:'Foi naquele dia que tudo começou... ✨' },
+  2:  { emoji:'📸', label:'Nossa Primeira Foto',        bg:'linear-gradient(135deg,#ff9a56,#e8003d)', msg:'A primeira de muitas fotos lindas juntos! 📷' },
+  3:  { emoji:'💋', label:'Primeiro Beijo',             bg:'linear-gradient(135deg,#e8003d,#990020)', msg:'Um momento que nunca vou esquecer... 💋' },
+  4:  { emoji:'🚶', label:'Primeira Saída',             bg:'linear-gradient(135deg,#a855f7,#e8003d)', msg:'Nossa primeira aventura a dois! 🌆' },
+  5:  { emoji:'✈️', label:'Primeira Viagem',            bg:'linear-gradient(135deg,#0ea5e9,#6366f1)', msg:'O mundo é muito mais bonito com você! 🌍' },
+  6:  { emoji:'💝', label:'Dia dos Namorados',          bg:'linear-gradient(135deg,#f43f5e,#ec4899)', msg:'Todo dia dos namorados é especial com você! 💝' },
+  7:  { emoji:'🎂', label:'Primeiro Aniversário',       bg:'linear-gradient(135deg,#f59e0b,#ef4444)', msg:'O primeiro de muitos aniversários juntos! 🎉' },
+  8:  { emoji:'🏠', label:'Nosso Lugar',                bg:'linear-gradient(135deg,#10b981,#3b82f6)', msg:'Nosso cantinho favorito no mundo inteiro! 🌿' },
+  9:  { emoji:'🍝', label:'Jantar Favorito',            bg:'linear-gradient(135deg,#f97316,#ef4444)', msg:'Toda refeição é uma festa quando você está aqui! 🍷' },
+  10: { emoji:'🤳', label:'Selfie do Dia a Dia',        bg:'linear-gradient(135deg,#8b5cf6,#ec4899)', msg:'Até os dias normais são especiais com você! 🥰' },
+  11: { emoji:'🎬', label:'Nossa Série',                bg:'linear-gradient(135deg,#1d4ed8,#7c3aed)', msg:'Meu jeito favorito de passar o tempo! 🛋️' },
+  12: { emoji:'☀️', label:'Fim de Semana',              bg:'linear-gradient(135deg,#fbbf24,#f97316)', msg:'Fins de semana com você são os melhores! 🌞' },
+  13: { emoji:'🏖️', label:'Na Praia',                   bg:'linear-gradient(135deg,#06b6d4,#3b82f6)', msg:'Você é mais bonita que o pôr do sol! 🌅' },
+  14: { emoji:'👨‍👩‍👧', label:'Com a Família',            bg:'linear-gradient(135deg,#84cc16,#10b981)', msg:'Com você, todo mundo é família! 💚' },
+  15: { emoji:'🗺️', label:'Nossa Aventura',             bg:'linear-gradient(135deg,#f59e0b,#10b981)', msg:'Que aventura seria vida sem você? 🎒' },
+  16: { emoji:'♾️', label:'Meu Amor Eterno',            bg:'linear-gradient(135deg,#e8003d,#ff6b9d)', msg:'Para sempre e um dia a mais. Te amo! ❤️' },
+};
+
+const PACKS = { 1:[1,2,3,4], 2:[5,6,7,8], 3:[9,10,11,12], 4:[13,14,15,16] };
+
+const filled = new Set();
+let selected = null;
+
+/* ── Corações ── */
+const heartsEl = document.getElementById('hearts-bg');
+const EMOJIS = ['❤️','💕','💖','💗','💓','💝','🌹','✨','💫'];
+function spawnHeart() {
+  const h = document.createElement('span');
+  h.className = 'heart-float';
+  h.textContent = EMOJIS[Math.random()*EMOJIS.length|0];
+  h.style.cssText = `left:${Math.random()*100}vw;font-size:${Math.random()*1.5+.8}rem`;
+  const dur = Math.random()*8+6;
+  h.style.animationDuration = dur+'s';
+  heartsEl.appendChild(h);
+  setTimeout(()=>h.remove(), dur*1000);
+}
+setInterval(spawnHeart, 700);
+
+/* ── Capa ── */
+function openAlbum() {
+  document.getElementById('cover').style.display = 'none';
+  document.getElementById('album').style.display = 'block';
+}
+
+/* ── Abrir pacote ── */
+function openPack(id) {
+  const packEl = document.getElementById(`pack-${id}`);
+  if (packEl.classList.contains('opened')) return;
+
+  packEl.style.transition = 'transform .4s, opacity .4s';
+  packEl.style.transform = 'rotate(25deg) scale(.85)';
+  setTimeout(() => packEl.classList.add('opened'), 350);
+
+  const area = document.getElementById('reveal-area');
+  area.innerHTML = '';
+
+  let any = false;
+  PACKS[id].forEach((sid, i) => {
+    if (filled.has(sid)) return;
+    any = true;
+    const d = STICKERS[sid];
+    const el = document.createElement('div');
+    el.className = 'reveal-sticker';
+    el.id = `rev-${sid}`;
+    el.style.animationDelay = `${i*.13}s`;
+    el.innerHTML = `
+      <div class="rs-inner" style="background:${d.bg}">
+        ${d.imgSrc ? `<img src="${d.imgSrc}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px">` : ''}
+        <div class="rs-emoji" style="position:relative;z-index:1">${d.emoji}</div>
+        <div class="rs-label" style="position:relative;z-index:1">${d.label}</div>
+        <div class="rs-hover">📌 Colar</div>
+      </div>`;
+    el.addEventListener('click', () => pickSticker(sid, el));
+    area.appendChild(el);
+  });
+
+  if (!any) {
+    area.innerHTML = '<p class="reveal-empty">✅ Todas as figurinhas deste pacote já foram coladas!</p>';
+  }
+}
+
+/* ── Selecionar figurinha ── */
+function pickSticker(sid, el) {
+  document.querySelectorAll('.reveal-sticker.selected').forEach(s => s.classList.remove('selected'));
+  document.querySelectorAll('.sticker-slot.highlight').forEach(s => s.classList.remove('highlight'));
+
+  selected = sid;
+  el.classList.add('selected');
+
+  const slot = document.querySelector(`[data-id="${sid}"]`);
+  if (slot && !filled.has(sid)) {
+    slot.classList.add('highlight');
+    slot.scrollIntoView({ behavior:'smooth', block:'center' });
+    modal('Figurinha selecionada! ⭐', `Agora clique no espaço destacado em dourado para colar "${STICKERS[sid].label}"!`);
+  }
+}
+
+/* ── Clicar no slot ── */
+document.querySelectorAll('.sticker-slot').forEach(slot => {
+  slot.addEventListener('click', () => {
+    const sid = parseInt(slot.dataset.id);
+
+    if (filled.has(sid)) {
+      const d = STICKERS[sid];
+      modal(`${d.emoji} ${d.label}`, d.msg);
+      return;
+    }
+
+    if (selected === null) {
+      modal('Ops! 📦', 'Primeiro abra um pacotinho e clique em uma figurinha para selecioná-la!');
+      return;
+    }
+
+    if (selected !== sid) {
+      modal('Lugar errado! 🤔', `Esta figurinha pertence a outro espaço do álbum. Procure o espaço certo para "${STICKERS[selected].label}"!`);
+      return;
+    }
+
+    pasteSticker(sid, slot);
+  });
+});
+
+/* ── Colar figurinha ── */
+function pasteSticker(sid, slot) {
+  const d = STICKERS[sid];
+  const rot = (Math.random()*4 - 2).toFixed(1);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'placed-sticker';
+  wrap.style.setProperty('--rot', `${rot}deg`);
+  wrap.innerHTML = `
+    <div class="placed-inner" style="background:${d.bg};transform:rotate(${rot}deg)">
+      ${d.imgSrc ? `<img src="${d.imgSrc}">` : ''}
+      <div class="p-emoji">${d.emoji}</div>
+      <div class="p-name">${d.label}</div>
+    </div>
+    <div class="placed-caption">${d.label}</div>
+    <div class="flash-overlay"></div>`;
+
+  slot.querySelectorAll('.slot-camera,.slot-label').forEach(e => e.style.display='none');
+  slot.classList.add('filled');
+  slot.classList.remove('highlight');
+  slot.appendChild(wrap);
+
+  filled.add(sid);
+  selected = null;
+
+  const revEl = document.getElementById(`rev-${sid}`);
+  if (revEl) revEl.classList.add('used');
+
+  document.querySelectorAll('.sticker-slot.highlight').forEach(s=>s.classList.remove('highlight'));
+  document.querySelectorAll('.reveal-sticker.selected').forEach(s=>s.classList.remove('selected'));
+
+  updateProgress();
+
+  setTimeout(() => modal(`Colada! 🎉`, d.msg), 400);
+}
+
+/* ── Progresso ── */
+function updateProgress() {
+  const total = Object.keys(STICKERS).length;
+  const n = filled.size;
+  document.getElementById('prog-fill').style.width = (n/total*100)+'%';
+  document.getElementById('prog-label').textContent = `${n} / ${total} figurinhas coladas`;
+
+  if (n === total) {
+    setTimeout(() => {
+      const c = document.getElementById('completion');
+      c.style.display = 'block';
+      c.scrollIntoView({ behavior:'smooth' });
+      const id = setInterval(spawnHeart, 120);
+      setTimeout(() => clearInterval(id), 8000);
+    }, 700);
+  }
+}
+
+/* ── Modal ── */
+function modal(title, text) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-text').textContent = text;
+  document.getElementById('modal').classList.add('active');
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+}
+</script>
+</body>
+</html>
